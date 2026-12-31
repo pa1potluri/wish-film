@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>New Year Wish Video Maker 2027</title>
+<meta name="description" content="Make your own New Year 2027 wish video on your phone. Pick a wish, add your photo, music or voice, then download or share. Free. Nothing is uploaded.">
+<meta name="theme-color" content="#0a0a12">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0a0a12;color:#f5eeda;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:16px 12px 4px;text-align:center}
+h1{margin:0;font:400 24px Georgia,serif;letter-spacing:1px}h1 b{color:#e6c65a;font-weight:400}
+.sub{font-size:13px;color:#b8b0a0;margin-top:4px}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px 40px}
+#stage{position:sticky;top:0;z-index:5;background:#0a0a12;padding:8px 0 10px;text-align:center}
+#stage canvas{display:block;height:36vh;width:auto;max-width:100%;margin:0 auto;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.7);background:#111}
+#replay{position:absolute;right:6px;bottom:16px;padding:8px 12px;border-radius:20px;border:1px solid #c9a227;background:rgba(10,10,18,.8);color:#f5eeda;font-size:14px}
+#stage.fs{position:fixed;inset:0;padding:0;background:#000;z-index:99;display:flex;align-items:center;justify-content:center}
+#stage.fs canvas{height:100vh;max-height:100vh;width:auto;max-width:100vw;border-radius:0}
+#stage.fs #replay{display:none}
+#stage.fs::after{content:"Tap to close";position:fixed;top:10px;right:14px;font-size:13px;color:#888}
+@media(min-width:900px){.wrap{max-width:1100px;display:grid;grid-template-columns:440px 1fr;gap:28px;align-items:start}#stage{top:12px}#stage canvas{height:auto;width:100%}}
+.step{background:#12121a;border:1px solid #2a2820;border-radius:12px;padding:14px;margin:12px 0}
+.step h2{margin:0 0 10px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:10px}
+.step h2 i{font-style:normal;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#a8841c,#e6c65a);color:#141005;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
+.opt{font-weight:400;font-size:13px;color:#8a8474}
+.lab{display:block;font-size:14px;color:#b8b0a0;margin:12px 0 6px}
+input[type=text],select{width:100%;padding:13px;border-radius:10px;border:1px solid #3a382e;background:#1a1a24;color:#fff;font-size:17px}
+select{appearance:auto}
+input.short{width:110px;text-align:center}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.theme{height:64px;border-radius:10px;border:3px solid transparent;display:flex;align-items:flex-end;justify-content:center;padding:6px 2px;font-size:12px;color:#fff;text-shadow:0 1px 5px #000}
+.theme.sel{border-color:#e6c65a}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:10px 16px;border-radius:24px;border:1px solid #3a382e;background:#1a1a24;color:#f5eeda;font-size:15px}
+.chip.sel{background:linear-gradient(135deg,#a8841c,#e6c65a);color:#141005;border-color:transparent;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btn{flex:1;min-width:130px;min-height:50px;padding:12px 10px;border-radius:10px;border:1px solid #c9a227;background:transparent;color:#f5eeda;font-size:16px}
+.btn.gold,.big{background:linear-gradient(135deg,#a8841c,#e6c65a);color:#141005;font-weight:700;border:0}
+.big{width:100%;min-height:62px;font-size:20px;border-radius:12px;margin-top:14px}
+.btn:disabled,.big:disabled{opacity:.5}
+button{cursor:pointer;font-family:inherit}button:active{transform:scale(.98)}
+.sl{display:flex;align-items:center;gap:10px;font-size:14px;color:#b8b0a0;margin-top:10px}.sl input{flex:1;accent-color:#e6c65a;height:30px}
+#bar{display:none;height:10px;border-radius:5px;background:#2a2820;margin:12px 0 4px;overflow:hidden}#bar div{height:100%;width:0;background:linear-gradient(90deg,#a8841c,#e6c65a)}
+#status{font-size:16px;color:#e6c65a;min-height:22px;margin:8px 0;text-align:center}
+#result{display:none;margin:14px 0;padding:12px;border:1px solid #c9a227;border-radius:12px;background:#0f0f16;text-align:center}
+#result video{width:100%;max-height:60vh;border-radius:8px;background:#000}
+.hint{color:#8a8474;font-size:13px;line-height:1.5}
+.foot{text-align:center}
+</style></head><body>
+<header><h1>New Year <b>Wish Video</b></h1><div class="sub">Free · Made on your phone · Nothing is uploaded</div></header>
+<div class="wrap">
+<div id="stage" onclick="exitFs()"><canvas id="c" width="1080" height="1350"></canvas><button id="replay" type="button" onclick="event.stopPropagation();replayIntro()">↻ Replay</button></div>
+<div>
+<section class="step"><h2><i>1</i>Pick a look</h2><div class="themes" id="themes"></div></section>
+
+<section class="step"><h2><i>2</i>Add your photo <span class="opt">(optional)</span></h2>
+<div class="row"><button class="btn" type="button" id="bPhoto" onclick="pick('photo')">Add photo</button><button class="btn" type="button" id="bBg" onclick="pick('bg')">Background picture</button></div>
+<div class="row"><button class="btn" type="button" id="bLogo" onclick="pick('logo')">Small logo</button><button class="btn" type="button" id="bClear" onclick="clearPics()" hidden>Remove pictures</button></div>
+<label class="sl">Photo size <input type="range" id="psize" min="120" max="300" value="210"></label>
+</section>
+
+<section class="step"><h2><i>3</i>Write your wish</h2>
+<label class="lab" for="name">Your name</label>
+<input type="text" id="name" placeholder="For example: Ravi &amp; Family" maxlength="40">
+<label class="lab" for="wishPick">Pick a ready-made wish, or type your own below</label>
+<select id="wishPick"></select>
+<input type="text" id="wish" style="margin-top:8px" placeholder="Type your own wish" maxlength="120">
+<div class="row"><button class="btn" type="button" onclick="nextWish()">Show me another wish</button></div>
+<label class="lab">Big heading</label><div class="chips" id="heads"></div>
+<label class="lab">Small line on top</label><div class="chips" id="tops"></div>
+<label class="lab" for="year">Year</label><input type="text" id="year" class="short" value="2027" maxlength="6" inputmode="numeric">
+<label class="sl">Name size <input type="range" id="tsize" min="36" max="84" value="56"></label>
+</section>
+
+<section class="step"><h2><i>4</i>Choose the animation</h2>
+<label class="lab">Moving effect</label><div class="chips" id="fx"></div>
+<label class="lab">How the words come in</label><div class="chips" id="intro"></div>
+</section>
+
+<section class="step"><h2><i>5</i>Add sound</h2>
+<div class="chips" id="snd"></div>
+<div class="row" id="voiceRow" hidden><button class="btn" type="button" id="voiceBtn" onclick="recordVoice()">● Tap to record your voice</button></div>
+<div class="row"><button class="btn" type="button" id="playBtn" onclick="togglePlay()">▶ Hear the sound</button></div>
+</section>
+
+<section class="step"><h2><i>6</i>Make your video</h2>
+<label class="lab">Video length</label><div class="chips" id="durs"></div>
+<button class="big" type="button" id="recBtn" onclick="recordVideo()">● Make my video</button>
+<div id="bar"><div></div></div><div id="status"></div>
+<p class="hint">Keep this screen open while it records. Don't lock the phone or switch apps.</p>
+<div id="result">
+<div style="font-size:15px;margin-bottom:8px">Watch your video. Happy with it? Save it or share it.</div>
+<video id="preview" controls playsinline></video>
+<div class="row"><button class="btn gold" type="button" onclick="saveVideo()">Download video</button><button class="btn" type="button" id="shareBtn" onclick="shareVideo()">Share</button></div>
+<div class="row"><button class="btn" type="button" onclick="redo()">Change and make again</button></div>
+</div>
+<div class="row"><button class="btn" type="button" onclick="fullscreen()">Full screen</button><button class="btn" type="button" onclick="downloadImg()">Save as picture</button></div>
+</section>
+<p class="hint foot">Then post it on WhatsApp, Instagram, YouTube or anywhere you like.<br>Everything stays on your phone. Nothing is uploaded.</p>
+</div></div>
+<input type="file" id="photo" accept="image/*" hidden><input type="file" id="bg" accept="image/*" hidden><input type="file" id="logo" accept="image/*" hidden><input type="file" id="audio" accept="audio/*" hidden>
+<audio id="player" loop playsinline></audio>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d'),player=$('player');
+const FONT="Georgia,'Times New Roman','Noto Serif Telugu','Noto Sans Telugu','Noto Serif Devanagari','Noto Sans Devanagari','Noto Sans Tamil','Noto Sans Kannada','Noto Sans Malayalam',serif";
+const TH={
+royal:{n:'Royal Gold',a:'#0d0d1a',b:'#2a2008',gold:'#d4af37',shine:'#fff3c4',txt:'#f5eeda',sub:'#cbbd93',tile:'linear-gradient(160deg,#10101e,#3a2c08)'},
+midnight:{n:'Midnight',a:'#04082a',b:'#38073a',gold:'#f0c75e',shine:'#fffbe6',txt:'#ffffff',sub:'#d9c7ff',tile:'linear-gradient(160deg,#050a2e,#5b1049)'},
+ivory:{n:'Ivory',a:'#f7f0dd',b:'#e3cf9f',gold:'#9a7414',shine:'#e0b030',txt:'#33270a',sub:'#6b5518',light:1,tile:'linear-gradient(160deg,#f3ead8,#c8a86a)'},
+emerald:{n:'Emerald',a:'#021a16',b:'#06473a',gold:'#d4af37',shine:'#fff3c4',txt:'#eef7f0',sub:'#bfe3d2',tile:'linear-gradient(160deg,#02231d,#0a5c4d)'},
+rose:{n:'Rose',a:'#22040f',b:'#7a1840',gold:'#ffcf8a',shine:'#fff2dc',txt:'#fff3f6',sub:'#f5c2d2',tile:'linear-gradient(160deg,#2a0614,#9a2050)'},
+marigold:{n:'Marigold',a:'#2e0a02',b:'#b23a0a',gold:'#ffd166',shine:'#fff6d6',txt:'#fff7e6',sub:'#ffe0b3',tile:'linear-gradient(160deg,#3a0d02,#d9550f)'},
+ocean:{n:'Ocean',a:'#021526',b:'#0e4d7a',gold:'#9fe7ff',shine:'#ffffff',txt:'#ffffff',sub:'#bcdcf5',tile:'linear-gradient(160deg,#021526,#1366a0)'},
+silver:{n:'Silver',a:'#0b0b0f',b:'#34344a',gold:'#dcdce8',shine:'#ffffff',txt:'#ffffff',sub:'#c0c0d0',tile:'linear-gradient(160deg,#0b0b0f,#4a4a60)'}};
+const WISHES=[['English',['Wishing you health, happiness and success','May this new year bring you joy, peace and new beginnings','New year, new dreams, same love for you','May every day of the new year shine bright for you','Thank you for being part of our year. Happy New Year!','Cheers to new adventures and old friends','Wishing your family love, laughter and good health','May all your dreams come true this year',"Here's to a year full of smiles",'Good health, good wealth and good times ahead']],
+['తెలుగు (Telugu)',['మీకు మరియు మీ కుటుంబానికి నూతన సంవత్సర శుభాకాంక్షలు','ఈ కొత్త సంవత్సరం మీ ఇంట ఆనందం, ఆరోగ్యం నింపాలి','మీ కలలన్నీ ఈ ఏడాది నిజం కావాలి']],
+['हिन्दी (Hindi)',['आपको और आपके परिवार को नव वर्ष की हार्दिक शुभकामनाएं','नया साल आपके जीवन में खुशियां लाए','आपके सारे सपने इस साल पूरे हों']],
+['தமிழ் (Tamil)',['உங்களுக்கும் உங்கள் குடும்பத்தினருக்கும் இனிய புத்தாண்டு வாழ்த்துகள்','இந்த புத்தாண்டு உங்கள் வாழ்வில் மகிழ்ச்சியும் வளமும் தரட்டும்','உங்கள் கனவுகள் அனைத்தும் இந்த ஆண்டு நனவாகட்டும்']],
+['ಕನ್ನಡ (Kannada)',['ನಿಮಗೂ ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೂ ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು','ಈ ಹೊಸ ವರ್ಷ ನಿಮ್ಮ ಬಾಳಿನಲ್ಲಿ ಸಂತೋಷ, ಆರೋಗ್ಯ ತರಲಿ','ನಿಮ್ಮ ಎಲ್ಲಾ ಕನಸುಗಳು ಈ ವರ್ಷ ನನಸಾಗಲಿ']],
+['മലയാളം (Malayalam)',['നിങ്ങൾക്കും കുടുംബത്തിനും പുതുവത്സരാശംസകൾ','ഈ പുതുവർഷം നിങ്ങളുടെ ജീവിതത്തിൽ സന്തോഷവും ആരോഗ്യവും നിറയ്ക്കട്ടെ','നിങ്ങളുടെ എല്ലാ സ്വപ്നങ്ങളും ഈ വർഷം സഫലമാകട്ടെ']]];
+const ALLW=WISHES.flatMap(g=>g[1]);
+const HEADS=[['Happy New Year','Happy New Year'],['నూతన సంవత్సర శుభాకాంక్షలు','తెలుగు'],['नव वर्ष की शुभकामनाएं','हिन्दी'],['இனிய புத்தாண்டு வாழ்த்துகள்','தமிழ்'],['ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು','ಕನ್ನಡ'],['പുതുവത്സരാശംസകൾ','മലയാളം'],['Cheers to','Cheers to'],['Welcome','Welcome']];
+const TOPS=[['With warm wishes','With warm wishes'],['From our family to yours','From our family to yours'],['With love','With love'],['Best wishes','Best wishes'],['','No line']];
+const FX=[['fireworks','Fireworks'],['confetti','Confetti'],['sparkle','Gold sparkles'],['rain','Gold rain'],['stars','Twinkling stars'],['none','Still']];
+const INTRO=[['rise','Rise up'],['fade','Fade in'],['zoom','Zoom in'],['type','Typewriter'],['none','No intro']];
+const SND=[['bells','Soft bells'],['music','My music'],['voice','My voice'],['none','No sound']];
+const DURS=[['10','10 sec'],['15','15 sec'],['20','20 sec'],['30','30 sec']];
+let S={theme:'royal',fx:'fireworks',intro:'rise',head:'Happy New Year',top:'With warm wishes',sound:'bells',dur:'15'};
+let photoImg=null,bgImg=null,logoImg=null,musicUrl=null,voiceUrl=null,recording=false,lastBlob=null,lastExt='mp4',forceFull=false,wishIdx=0;
+let T=0,lastNow=performance.now(),introStart=0,parts=[],fwTimer=0,shoot=null;
+let audioCtx=null,master=null,audioDest=null,mediaSrc=null,bellTimer=null,bellNext=0,bellStep=0,previewOn=false,leftDuring=false,wakeLock=null;
+
+/* ---------- saved choices ---------- */
+function save(){try{localStorage.setItem('nywish1',JSON.stringify({S,name:$('name').value,wish:$('wish').value,year:$('year').value}))}catch(e){}}
+try{let d=JSON.parse(localStorage.getItem('nywish1')||'null');if(d){Object.assign(S,d.S||{});if(S.sound==='music'||S.sound==='voice')S.sound='bells';$('name').value=d.name||'';$('wish').value=d.wish||ALLW[0];$('year').value=d.year||'2027';}else $('wish').value=ALLW[0];}catch(e){$('wish').value=ALLW[0];}
+if(!TH[S.theme])S.theme='royal';
+
+/* ---------- controls ---------- */
+function chips(id,items,key,after){const box=$(id);box.innerHTML='';items.forEach(([v,label])=>{const b=document.createElement('button');b.type='button';b.className='chip'+(S[key]===v?' sel':'');b.textContent=label;b.onclick=()=>{S[key]=v;[...box.children].forEach(c=>c.classList.toggle('sel',c===b));save();if(after)after(v)};box.appendChild(b)})}
+function buildThemes(){const box=$('themes');box.innerHTML='';for(const k in TH){const b=document.createElement('button');b.type='button';b.className='theme'+(S.theme===k?' sel':'');b.style.background=TH[k].tile;if(TH[k].light){b.style.color='#3a2c08';b.style.textShadow='none'}b.textContent=TH[k].n;b.onclick=()=>{S.theme=k;buildThemes();initFx();save()};box.appendChild(b)}}
+buildThemes();
+chips('heads',HEADS,'head',replayIntro);chips('tops',TOPS,'top',replayIntro);
+chips('fx',FX,'fx',()=>{initFx();});chips('intro',INTRO,'intro',replayIntro);
+chips('snd',SND,'sound',soundPicked);chips('durs',DURS,'dur');
+(function(){const sel=$('wishPick');let o=document.createElement('option');o.value='';o.textContent='— Tap to pick a ready-made wish —';sel.appendChild(o);
+ WISHES.forEach(([g,l])=>{let og=document.createElement('optgroup');og.label=g;l.forEach(w=>{let op=document.createElement('option');op.value=w;op.textContent=w;og.appendChild(op)});sel.appendChild(og)});
+ sel.value=ALLW.includes($('wish').value)?$('wish').value:'';
+ sel.onchange=()=>{if(sel.value){$('wish').value=sel.value;wishIdx=ALLW.indexOf(sel.value);save();replayIntro()}};})();
+function nextWish(){wishIdx=(ALLW.indexOf($('wish').value)+1)%ALLW.length;$('wish').value=ALLW[wishIdx];$('wishPick').value=ALLW[wishIdx];save();replayIntro()}
+['name','wish','year'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='wish')$('wishPick').value=ALLW.includes($('wish').value)?$('wish').value:'';save()}));
+$('voiceRow').hidden=S.sound!=='voice';
+function pick(id){$(id).click()}
+function status(s){$('status').textContent=s}
+function load(id,cb,msg){$(id).onchange=e=>{let f=e.target.files[0];if(!f)return;let i=new Image();i.onload=()=>{cb(i);$('bClear').hidden=false;status(msg);replayIntro()};i.src=URL.createObjectURL(f);e.target.value=''}}
+load('photo',i=>{photoImg=i;$('bPhoto').textContent='Change photo'},'Photo added.');
+load('bg',i=>{bgImg=i;$('bBg').textContent='Change background'},'Background added.');
+load('logo',i=>{logoImg=i;$('bLogo').textContent='Change logo'},'Logo added.');
+function clearPics(){photoImg=bgImg=logoImg=null;$('bPhoto').textContent='Add photo';$('bBg').textContent='Background picture';$('bLogo').textContent='Small logo';$('bClear').hidden=true;status('Pictures removed.')}
+$('audio').onchange=e=>{let f=e.target.files[0];if(!f)return;musicUrl=URL.createObjectURL(f);S.sound='music';chips('snd',SND,'sound',soundPicked);stopSound();player.src=musicUrl;status('Music added. Tap "Hear the sound" to check it.');e.target.value=''};
+
+/* ---------- sound ---------- */
+function ensureCtx(){if(audioCtx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=new AC();master=audioCtx.createGain();master.connect(audioCtx.destination);if(audioCtx.createMediaStreamDestination){audioDest=audioCtx.createMediaStreamDestination();master.connect(audioDest)}}
+function connectPlayer(){if(audioCtx&&!mediaSrc){mediaSrc=audioCtx.createMediaElementSource(player);mediaSrc.connect(master)}}
+function soundPicked(v){stopSound();$('voiceRow').hidden=v!=='voice';
+ if(v==='music'){if(musicUrl)player.src=musicUrl;else pick('audio')}
+ if(v==='voice'){if(voiceUrl)player.src=voiceUrl;else status('Tap the record button and say your wish.')}}
+const MEL=[0,4,7,12,9,7,4,7,5,9,12,16,14,12,7,4],ROOT=[0,-3,5,7];
+function bell(t,semi){let f=523.25*Math.pow(2,semi/12),g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.5);g.connect(master);
+ [[f,1],[f*2.76,.25]].forEach(([fr,v])=>{let o=audioCtx.createOscillator(),og=audioCtx.createGain();o.type='sine';o.frequency.value=fr;og.gain.value=v;o.connect(og);og.connect(g);o.start(t);o.stop(t+1.6)})}
+function pad(t,semi){let f=130.81*Math.pow(2,semi/12),g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.3);g.gain.exponentialRampToValueAtTime(.0005,t+1.35);g.connect(master);
+ [f,f*1.5,f*2].forEach(fr=>{let o=audioCtx.createOscillator();o.type='triangle';o.frequency.value=fr;o.connect(g);o.start(t);o.stop(t+1.4)})}
+function schedBells(){while(bellNext<audioCtx.currentTime+.35){bell(bellNext,MEL[bellStep%16]);if(bellStep%4===0)pad(bellNext,ROOT[(bellStep>>2)%4]);bellNext+=.32;bellStep++}}
+function startBells(){bellNext=audioCtx.currentTime+.08;bellStep=0;schedBells();bellTimer=setInterval(schedBells,90)}
+function stopSound(){if(bellTimer){clearInterval(bellTimer);bellTimer=null}player.pause();if(master){master.gain.cancelScheduledValues(audioCtx.currentTime);master.gain.setValueAtTime(1,audioCtx.currentTime)}previewOn=false;$('playBtn').textContent='▶ Hear the sound'}
+async function startSound(){ensureCtx();if(!audioCtx)return false;try{audioCtx.resume()}catch(e){}master.gain.cancelScheduledValues(audioCtx.currentTime);master.gain.setValueAtTime(1,audioCtx.currentTime);
+ if(S.sound==='bells'){startBells();return true}
+ if((S.sound==='music'||S.sound==='voice')&&player.src){connectPlayer();player.currentTime=0;try{await player.play()}catch(e){return false}return true}
+ return false}
+async function togglePlay(){if(previewOn){stopSound();return}
+ if(S.sound==='none'){status('No sound picked. Choose Soft bells, your music or your voice.');return}
+ if(S.sound==='music'&&!musicUrl){pick('audio');return}
+ if(S.sound==='voice'&&!voiceUrl){status('Record your voice first.');return}
+ if(await startSound()){previewOn=true;$('playBtn').textContent='■ Stop the sound'}}
+async function recordVoice(){stopSound();try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});let rec=new MediaRecorder(stream),chunks=[],b=$('voiceBtn');b.textContent='■ Recording… tap to stop';
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec.onstop=()=>{voiceUrl=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));player.src=voiceUrl;b.textContent='● Record my voice again';b.onclick=recordVoice;status('Voice recorded. Tap "Hear the sound" to check it.');stream.getTracks().forEach(tr=>tr.stop())};
+ rec.start();b.onclick=()=>rec.stop();status('Recording your voice. Say your wish, then tap stop.');
+}catch(e){status('Please allow the microphone to record your voice.')}}
+
+/* ---------- effects ---------- */
+const R=Math.random;
+function palette(th){return [th.gold,'#ff5d73','#4cc9f0','#80ed99','#f9c74f','#c77dff',th.light?'#ff8c42':'#ffffff']}
+function initFx(){parts=[];fwTimer=0;shoot=null;const th=TH[S.theme],pal=palette(th);
+ if(S.fx==='confetti')for(let i=0;i<110;i++)parts.push({x:R()*1080,y:R()*1350,w:10+R()*12,h:6+R()*8,vy:90+R()*130,vx:-30+R()*60,r:R()*6,vr:-3+R()*6,c:pal[i%pal.length],k:R()*6});
+ if(S.fx==='rain')for(let i=0;i<130;i++)parts.push({x:R()*1080,y:R()*1350,l:20+R()*50,v:280+R()*420});
+ if(S.fx==='stars')for(let i=0;i<120;i++)parts.push({x:R()*1080,y:R()*1350,s:i%9===0?3.5:1.6,k:R()*6,sp:1+R()*2});}
+function fxDraw(dt,th){const f=S.fx;
+ if(f==='sparkle'){x.fillStyle=th.gold;for(let i=0;i<70;i++){let px=(i*167)%1080,py=1350-((T*70+i*89)%1350);x.globalAlpha=.25+.55*Math.abs(Math.sin(T*1.36+i));x.beginPath();x.arc(px,py,i%5==0?4:2,0,7);x.fill()}x.globalAlpha=1;return}
+ if(f==='fireworks'){fwTimer-=dt;if(fwTimer<=0){fwTimer=.5+R()*.6;parts.push({rk:1,x:120+R()*840,y:1350,ty:130+R()*520,v:900+R()*300,c:palette(th)[Math.floor(R()*7)]})}
+  x.globalCompositeOperation=th.light?'source-over':'lighter';const keep=[],drag=Math.pow(.35,dt);
+  for(const p of parts){if(p.rk){p.y-=p.v*dt;x.globalAlpha=.9;x.fillStyle=p.c;x.fillRect(p.x-2,p.y,4,14);if(p.y<=p.ty){const n=64,sp=200+R()*170;for(let i=0;i<n;i++){let a=i/n*6.283+R()*.1,s=sp*(.6+R()*.5);keep.push({x:p.x,y:p.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,age:0,life:1.2+R()*.7,c:R()<.25?th.shine:p.c})}}else keep.push(p);continue}
+   p.age+=dt;if(p.age>=p.life)continue;p.vx*=drag;p.vy=p.vy*drag+130*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;x.globalAlpha=1-p.age/p.life;x.fillStyle=p.c;x.fillRect(p.x-2,p.y-2,4,4);keep.push(p)}
+  parts=keep.length>1400?keep.slice(-1400):keep;x.globalAlpha=1;x.globalCompositeOperation='source-over';return}
+ if(f==='confetti'){for(const p of parts){p.y+=p.vy*dt;p.x+=p.vx*dt+Math.sin(T*2+p.k)*25*dt;p.r+=p.vr*dt;if(p.y>1375){p.y=-25;p.x=R()*1080}if(p.x<-20)p.x=1100;if(p.x>1100)p.x=-20;
+   x.save();x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,Math.abs(Math.cos(p.r*1.3))+.15);x.fillStyle=p.c;x.globalAlpha=.9;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}return}
+ if(f==='rain'){x.strokeStyle=th.gold;x.lineWidth=2;for(const p of parts){p.y+=p.v*dt;if(p.y-p.l>1350){p.y=-R()*200;p.x=R()*1080}x.globalAlpha=.25+.4*(p.v/700);x.beginPath();x.moveTo(p.x,p.y-p.l);x.lineTo(p.x,p.y);x.stroke();
+   x.globalAlpha=.8;x.fillStyle=th.shine;x.fillRect(p.x-1.5,p.y-1.5,3,3)}x.globalAlpha=1;return}
+ if(f==='stars'){x.fillStyle=th.shine;for(const p of parts){x.globalAlpha=.2+.8*Math.abs(Math.sin(T*p.sp+p.k));if(p.s>3){x.fillRect(p.x-9,p.y-1,18,2);x.fillRect(p.x-1,p.y-9,2,18)}x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}
+  if(!shoot&&R()<dt/2.5)shoot={x:100+R()*700,y:60+R()*300,age:0};
+  if(shoot){shoot.age+=dt;let k=shoot.age/.9,sx=shoot.x+k*500,sy=shoot.y+k*250;let g=x.createLinearGradient(sx-160,sy-80,sx,sy);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,th.shine);x.strokeStyle=g;x.globalAlpha=1-k;x.lineWidth=3;x.beginPath();x.moveTo(sx-160,sy-80);x.lineTo(sx,sy);x.stroke();if(k>=1)shoot=null}
+  x.globalAlpha=1}}
+
+/* ---------- words and intro ---------- */
+function replayIntro(){introStart=T}
+function ip(d){if(forceFull||S.intro==='none')return 1;let dur=S.intro==='type'?1.1:.9,p=(T-introStart-d)/dur;if(p<=0)return 0;if(p>=1)return 1;return S.intro==='type'?p:1-Math.pow(1-p,3)}
+const segCache=new Map();
+function graphemes(s){if(segCache.has(s))return segCache.get(s);let g;try{g=Intl.Segmenter?[...new Intl.Segmenter().segment(s)].map(q=>q.segment):Array.from(s)}catch(e){g=Array.from(s)}if(segCache.size>50)segCache.clear();segCache.set(s,g);return g}
+function fitFont(str,maxW,size,min,style){style=style||'';for(;size>min;size-=2){x.font=style+size+'px '+FONT;if(x.measureText(str).width<=maxW)break}x.font=style+size+'px '+FONT;return size}
+function txt(str,y,d,fill){if(!str)return;let p=ip(d);if(p<=0)return;x.save();x.fillStyle=fill;
+ if(S.intro==='type'){let g=graphemes(str),w=x.measureText(str).width;x.textAlign='left';x.fillText(g.slice(0,Math.ceil(g.length*p)).join(''),540-w/2,y);x.restore();return}
+ x.globalAlpha=p;if(S.intro==='rise')x.translate(0,(1-p)*60);if(S.intro==='zoom'){let k=.6+.4*p;x.translate(540,y);x.scale(k,k);x.translate(-540,-y)}
+ x.fillText(str,540,y);x.restore()}
+function wrap(text,maxW,size){let lines;for(;size>=22;size-=2){x.font='italic '+size+'px '+FONT;let words=text.split(/\s+/),line='';lines=[];for(const w of words){let t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);if(lines.length<=2)break}return{lines:lines.slice(0,2),size}}
+const ascii=s=>/^[\x00-\x7F]*$/.test(s);
+
+/* ---------- drawing ---------- */
+function render(dt){const th=TH[S.theme];x.textAlign='center';x.textBaseline='alphabetic';
+ let g=x.createRadialGradient(540,520,80,540,700,950);g.addColorStop(0,th.b);g.addColorStop(1,th.a);x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ if(bgImg){x.globalAlpha=.5;let s=Math.max(1080/bgImg.width,1350/bgImg.height);x.drawImage(bgImg,540-bgImg.width*s/2,675-bgImg.height*s/2,bgImg.width*s,bgImg.height*s);x.globalAlpha=1}
+ fxDraw(dt,th);
+ x.strokeStyle=th.gold;x.lineWidth=3;x.strokeRect(42,42,996,1266);x.lineWidth=1;x.strokeRect(58,58,964,1234);
+ x.save();x.translate(540,520);x.rotate(T*.066);x.strokeStyle=th.gold;x.globalAlpha=.5;x.lineWidth=1.5;for(let i=0;i<36;i++){x.rotate(Math.PI/18);x.beginPath();x.ellipse(0,-275,22,62,0,0,7);x.stroke()}x.restore();x.globalAlpha=1;
+ let pr=+$('psize').value,pp=ip(0);
+ x.save();x.globalAlpha=pp;let k=.8+.2*pp;x.translate(540,520);x.scale(k,k);x.translate(-540,-520);
+ if(photoImg){x.save();x.beginPath();x.arc(540,520,pr,0,7);x.clip();let s=Math.max(pr*2/photoImg.width,pr*2/photoImg.height);x.drawImage(photoImg,540-photoImg.width*s/2,520-photoImg.height*s/2,photoImg.width*s,photoImg.height*s);x.restore();x.strokeStyle=th.gold;x.lineWidth=5;x.beginPath();x.arc(540,520,pr+8,0,7);x.stroke()}
+ else{let q=1+.05*Math.sin(T*2);x.translate(540,520);x.scale(q,q);x.fillStyle=th.gold;x.font='280px Georgia';x.fillText('✦',0,95)}
+ x.restore();
+ if(logoImg){x.save();x.beginPath();x.arc(925,175,78,0,7);x.clip();let s=Math.max(156/logoImg.width,156/logoImg.height);x.drawImage(logoImg,925-logoImg.width*s/2,175-logoImg.height*s/2,logoImg.width*s,logoImg.height*s);x.restore();x.strokeStyle=th.gold;x.lineWidth=3;x.beginPath();x.arc(925,175,78,0,7);x.stroke()}
+ if(S.top){let tl=ascii(S.top)?'—  '+S.top.toUpperCase().split('').join(' ')+'  —':S.top;fitFont(tl,940,32,18);txt(tl,905,.4,th.sub)}
+ fitFont(S.head,930,96,40);txt(S.head,1005,.8,th.txt);
+ let yr=($('year').value||'').trim().split('').join(' ');fitFont(yr,900,112,50,'bold ');
+ let gx=((T*.35)%1.8-.4)*1080,yg=x.createLinearGradient(gx-220,0,gx+220,0);yg.addColorStop(0,th.gold);yg.addColorStop(.5,th.shine);yg.addColorStop(1,th.gold);txt(yr,1118,1.3,yg);
+ let nm=($('name').value||'').trim();fitFont(nm,900,+$('tsize').value,26);txt(nm,1192,1.9,th.txt);
+ let w=($('wish').value||'').trim();if(w){let r=wrap(w,880,34);x.font='italic '+r.size+'px '+FONT;
+  if(r.lines.length===1)txt(r.lines[0],1250,2.4,th.sub);else{txt(r.lines[0],1236,2.4,th.sub);txt(r.lines[1],1236+r.size+6,2.8,th.sub)}}}
+function frame(now){let dt=Math.min((now-lastNow)/1000,.05);lastNow=now;T+=dt;render(dt);requestAnimationFrame(frame)}
+
+/* ---------- picture, full screen ---------- */
+function fileBase(){return 'new-year-'+(($('year').value||'wish').trim().replace(/[^0-9a-z]/gi,'')||'wish')}
+function downloadImg(){forceFull=true;render(0);forceFull=false;let a=document.createElement('a');a.download=fileBase()+'.png';a.href=cv.toDataURL('image/png');a.click();status('Picture saved.')}
+function fullscreen(){let s=$('stage');replayIntro();if(s.requestFullscreen&&!/iPhone|iPad|iPod/.test(navigator.userAgent)){s.requestFullscreen().catch(()=>s.classList.add('fs'))}else s.classList.add('fs')}
+function exitFs(){let s=$('stage');if(s.classList.contains('fs'))s.classList.remove('fs');else if(document.fullscreenElement)document.exitFullscreen()}
+
+/* ---------- video ---------- */
+function pickMime(){for(const m of['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''}
+document.addEventListener('visibilitychange',()=>{if(recording&&document.hidden)leftDuring=true});
+async function recordVideo(){if(recording)return;
+ if(!window.MediaRecorder||!cv.captureStream){status('This browser cannot make videos. Please open this page in Chrome or Safari.');return}
+ if(S.sound!=='none')ensureCtx();if(audioCtx){try{audioCtx.resume()}catch(e){}}
+ stopSound();recording=true;leftDuring=false;$('recBtn').disabled=true;$('recBtn').textContent='Recording… keep this screen open';$('result').style.display='none';
+ $('stage').scrollIntoView({behavior:'smooth',block:'start'});
+ let secs=+S.dur,stream=cv.captureStream(30),hasSound=false,note='';
+ if(S.sound==='music'&&!musicUrl)note=' No music was added, so this video has no sound.';
+ if(S.sound==='voice'&&!voiceUrl)note=' No voice was recorded, so this video has no sound.';
+ if(S.sound!=='none'&&audioDest){hasSound=await startSound();if(hasSound)audioDest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr))}
+ replayIntro();
+ try{if(navigator.wakeLock)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}
+ let mime=pickMime(),rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000}:{})}catch(e){rec=new MediaRecorder(stream)}
+ let chunks=[];lastExt=(rec.mimeType||mime).includes('mp4')?'mp4':'webm';
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec.onstop=()=>{lastBlob=new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});let v=$('preview');v.src=URL.createObjectURL(lastBlob);$('result').style.display='block';stopSound();
+  try{$('shareBtn').style.display=(navigator.canShare&&navigator.canShare({files:[new File([lastBlob],'a.'+lastExt,{type:lastBlob.type})]}))?'':'none'}catch(e){$('shareBtn').style.display='none'}
+  if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}
+  recording=false;$('recBtn').disabled=false;$('recBtn').textContent='● Make my video';$('bar').style.display='none';
+  status(leftDuring?'The screen was left during recording, so parts may be frozen. Please make it again.':'Your video is ready. Watch it below.'+note);
+  $('result').scrollIntoView({behavior:'smooth',block:'center'})};
+ rec.start(1000);let t0=performance.now(),bar=$('bar'),fill=bar.firstElementChild;bar.style.display='block';fill.style.width='0';
+ let faded=false,iv=setInterval(()=>{let el=(performance.now()-t0)/1000,left=Math.max(0,Math.ceil(secs-el));fill.style.width=Math.min(100,el/secs*100)+'%';status('Making your video… '+left+' sec left. Keep this screen open.');
+  if(hasSound&&!faded&&el>=secs-1.2){faded=true;master.gain.setValueAtTime(1,audioCtx.currentTime);master.gain.linearRampToValueAtTime(0,audioCtx.currentTime+1.1)}
+  if(el>=secs){clearInterval(iv);rec.stop()}},200)}
+function saveVideo(){if(!lastBlob)return;let a=document.createElement('a');a.href=URL.createObjectURL(lastBlob);a.download=fileBase()+'-wish.'+lastExt;document.body.appendChild(a);a.click();a.remove();status('Video saved. Look in your Downloads or Files.')}
+async function shareVideo(){if(!lastBlob)return;let f=new File([lastBlob],fileBase()+'-wish.'+lastExt,{type:lastBlob.type});try{await navigator.share({files:[f],title:'Happy New Year'})}catch(e){}}
+function redo(){$('result').style.display='none';window.scrollTo({top:0,behavior:'smooth'});status('Change anything you like, then tap Make my video again.')}
+initFx();requestAnimationFrame(frame);
+</script></body></html>
